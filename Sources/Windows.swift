@@ -115,6 +115,7 @@ final class PanelWindow: FloatingPanel {
     }
 
     override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown { makeKey() } // damit Esc ankommt
         if event.type == .leftMouseDown, event.locationInWindow.y >= frame.height - Layout.headerHeight {
             trackClickOrDrag(in: self, event: event, onMoved: { onMoved?() }, onClick: { point in
                 // Klick auf den Punkt (mit etwas Toleranz) klappt zu.
@@ -128,6 +129,8 @@ final class PanelWindow: FloatingPanel {
     override func keyDown(with event: NSEvent) {
         if event.keyCode == 53 { onCollapse?() } else { super.keyDown(with: event) } // Esc
     }
+
+    override func cancelOperation(_ sender: Any?) { onCollapse?() } // Esc über die Responder-Kette
 }
 
 /// Reagiert schon auf den ersten Klick, auch wenn das Fenster nicht aktiv ist.

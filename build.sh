@@ -38,7 +38,9 @@ codesign --verify --strict "$APP"
 
 echo "› Erstelle DMG…"
 STAGE=build/dmg; mkdir -p "$STAGE"
-cp -R "$APP" "$STAGE/"
+ditto --norsrc --noextattr "$APP" "$STAGE/AudioIQ.app"
+xattr -cr "$STAGE/AudioIQ.app"
+codesign --verify --deep --strict "$STAGE/AudioIQ.app"
 ln -s /Applications "$STAGE/Programme"
 cp "Bitte zuerst lesen.txt" "$STAGE/"
 hdiutil create -volname "AudioIQ" -srcfolder "$STAGE" -ov -format UDZO "build/AudioIQ-$VERSION.dmg" >/dev/null

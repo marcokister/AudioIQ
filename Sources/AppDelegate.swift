@@ -96,6 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             panelWindow.fitToContent()
             panelWindow.setFrameOrigin(panelOrigin(for: panelWindow.frame.size))
             panelWindow.orderFrontRegardless()
+            panelWindow.makeKey() // nicht-aktivierendes Panel: nimmt Tasten (Esc) an, ohne die App zu aktivieren
             dotWindow.orderOut(nil)
         } else {
             panelWindow.orderOut(nil)
