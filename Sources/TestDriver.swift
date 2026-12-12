@@ -3,7 +3,7 @@ import AppKit
 /// Nur für automatisierte Tests: Ist die Umgebungsvariable AUDIOIQ_TEST_DRIVER gesetzt,
 /// liest die App aus dieser Datei Befehle und erzeugt daraus Mausereignisse für ihre
 /// eigenen Fenster. Koordinaten: global, Ursprung oben links (wie `screencapture`).
-///   click X Y | drag X1 Y1 X2 Y2 | esc | menu | state | quit
+///   click X Y | drag X1 Y1 X2 Y2 | esc | menu | snapshot PFAD | quit
 /// Im normalen Betrieb ist der Treiber aus.
 final class TestDriver {
     static private(set) var isActive = false
@@ -72,6 +72,13 @@ final class TestDriver {
         case "menu":
             for item in menuProvider().items {
                 log(item.isSeparatorItem ? "---" : "\(item.state == .on ? "✓" : " ") \(item.title)")
+            }
+        case "snapshot" where cmd.count == 2:
+            // Rendert alle sichtbaren eigenen Fenster in PNG-Dateien (<pfad>-<n>.png).
+            for (i, w) in NSApp.windows.filter({ $0.isVisible }).enumerated() {
+                guard let view = w.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { continue }
+                view.cacheDisplay(in: view.bounds, to: rep)
+                try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(cmd[1])-\(i).png"))
             }
         case "quit":
             NSApp.terminate(nil)

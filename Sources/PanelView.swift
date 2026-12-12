@@ -1,25 +1,48 @@
 import SwiftUI
 
 enum Layout {
-    static let dotSize: CGFloat = 20
-    static let padding: CGFloat = 10
+    static let dotSize: CGFloat = 40
+    static let padding: CGFloat = 8
     static let headerHeight: CGFloat = dotSize + 2 * padding
     static let panelWidth: CGFloat = 260
 }
 
-/// Der runde Punkt, wie er auch als schwebendes Fenster erscheint.
+/// Der runde Punkt, wie er auch als schwebendes Fenster erscheint:
+/// Farbverlaufs-Ring, dunkler Glas-Kern und leuchtende Wellenform.
 struct DotShape: View {
+    var size: CGFloat = Layout.dotSize
+
+    private static let cyan = Color(red: 0.20, green: 0.85, blue: 1.00)
+    private static let blue = Color(red: 0.25, green: 0.45, blue: 1.00)
+    private static let violet = Color(red: 0.62, green: 0.32, blue: 1.00)
+    private static let pink = Color(red: 1.00, green: 0.35, blue: 0.70)
+
     var body: some View {
+        let ring = max(2, size * 0.085)
         ZStack {
+            // Leuchtender Ring
             Circle()
-                .fill(LinearGradient(colors: [Color.accentColor.opacity(0.95), Color.accentColor.opacity(0.75)],
-                                     startPoint: .top, endPoint: .bottom))
-            Circle().strokeBorder(Color.white.opacity(0.35), lineWidth: 1)
-            Image(systemName: "speaker.wave.2.fill")
-                .font(.system(size: 8, weight: .bold))
-                .foregroundColor(.white)
+                .fill(AngularGradient(colors: [Self.cyan, Self.blue, Self.violet, Self.pink, Self.cyan],
+                                      center: .center))
+            // Dunkler Glas-Kern
+            Circle()
+                .inset(by: ring)
+                .fill(RadialGradient(colors: [Color(red: 0.17, green: 0.19, blue: 0.34),
+                                              Color(red: 0.04, green: 0.05, blue: 0.11)],
+                                     center: UnitPoint(x: 0.5, y: 0.3), startRadius: 0, endRadius: size * 0.6))
+            // Glanzlicht oben
+            Circle()
+                .inset(by: ring + 1)
+                .fill(LinearGradient(colors: [Color.white.opacity(0.22), Color.clear],
+                                     startPoint: .top, endPoint: .center))
+            // Wellenform
+            Image(systemName: "waveform")
+                .font(.system(size: size * 0.42, weight: .bold))
+                .foregroundStyle(LinearGradient(colors: [Self.cyan, Self.violet, Self.pink],
+                                                startPoint: .leading, endPoint: .trailing))
+                .shadow(color: Self.cyan.opacity(0.6), radius: size * 0.08)
         }
-        .frame(width: Layout.dotSize, height: Layout.dotSize)
+        .frame(width: size, height: size)
     }
 }
 
@@ -39,7 +62,7 @@ struct PanelView: View {
             // (wird im PanelWindow behandelt, damit Klick und Ziehen sauber getrennt sind).
             HStack(spacing: 8) {
                 DotShape().help("Klicken zum Zuklappen")
-                Text("AudioIQ").font(.system(size: 12, weight: .semibold))
+                Text("AudioIQ").font(.system(size: 14, weight: .semibold))
                 Spacer()
             }
             .frame(height: Layout.headerHeight)
