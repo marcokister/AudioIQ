@@ -23,8 +23,15 @@ struct DotShape: View {
     }
 }
 
+/// Merkt sich die Zeile unter der Maus (ohne @State, damit es auch nur mit den
+/// Command Line Tools ohne SwiftUI-Makro-Plugins baut).
+final class HoverModel: ObservableObject {
+    @Published var key: String?
+}
+
 struct PanelView: View {
     @ObservedObject var model: AudioModel
+    @ObservedObject var hover: HoverModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -39,12 +46,12 @@ struct PanelView: View {
             .padding(.horizontal, Layout.padding)
 
             DeviceSection(title: "Ausgabe", symbol: "speaker.wave.2", devices: model.outputs,
-                          current: model.currentOutput) { model.select($0, scope: .output) }
+                          current: model.currentOutput, hover: hover) { model.select($0, scope: .output) }
 
             Divider().padding(.horizontal, Layout.padding).padding(.vertical, 6)
 
             DeviceSection(title: "Eingabe", symbol: "mic", devices: model.inputs,
-                          current: model.currentInput) { model.select($0, scope: .input) }
+                          current: model.currentInput, hover: hover) { model.select($0, scope: .input) }
         }
         .padding(.bottom, 8)
         .frame(width: Layout.panelWidth, alignment: .leading)
@@ -56,6 +63,7 @@ struct DeviceSection: View {
     let symbol: String
     let devices: [AudioDevice]
     let current: UInt32
+    @ObservedObject var hover: HoverModel
     let select: (AudioDevice) -> Void
 
     var body: some View {
@@ -73,7 +81,11 @@ struct DeviceSection: View {
                     .padding(.horizontal, Layout.padding + 2)
             }
             ForEach(devices) { device in
-                DeviceRow(name: device.name, selected: device.id == current) { select(device) }
+                DeviceRow(name: device.name, selected: device.id == current,
+                          hovering: hover.key == title + device.uid,
+                          onHover: { hover.key = $0 ? title + device.uid : (hover.key == title + device.uid ? nil : hover.key) }) {
+                    select(device)
+                }
             }
         }
     }
@@ -82,8 +94,9 @@ struct DeviceSection: View {
 struct DeviceRow: View {
     let name: String
     let selected: Bool
+    let hovering: Bool
+    let onHover: (Bool) -> Void
     let action: () -> Void
-    @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
@@ -107,7 +120,7 @@ struct DeviceRow: View {
         }
         .buttonStyle(.plain)
         .padding(.horizontal, Layout.padding - 4)
-        .onHover { hovering = $0 }
+        .onHover(perform: onHover)
         .help(name)
     }
 }

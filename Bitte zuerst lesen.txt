@@ -1,0 +1,37 @@
+AudioIQ – Audio-Ausgabe und -Eingabe blitzschnell wechseln
+==========================================================
+
+INSTALLATION
+1. „AudioIQ.app“ in den Ordner „Programme“ ziehen.
+2. AudioIQ per Doppelklick starten.
+
+BEIM ERSTEN START (nur einmal nötig)
+AudioIQ ist kostenlos und nicht bei Apple registriert. macOS zeigt deshalb beim
+ersten Start eine Warnung („Apple konnte nicht überprüfen …“). So öffnest du die App trotzdem:
+
+  a) Warnung mit „Fertig“ bzw. „OK“ schließen.
+  b) Systemeinstellungen > Datenschutz & Sicherheit öffnen.
+  c) Ganz nach unten scrollen bis „Sicherheit“. Dort steht
+     „AudioIQ wurde blockiert …“ → auf „Dennoch öffnen“ klicken.
+  d) Mit Passwort oder Touch ID bestätigen und nochmals „Dennoch öffnen“ wählen.
+
+Hinweis: Der Button „Dennoch öffnen“ erscheint nur ca. eine Stunde nach dem
+Startversuch. Ab macOS 15 funktioniert der alte Trick „Rechtsklick > Öffnen“ nicht mehr.
+
+Alternative für Erfahrene (Terminal):
+  xattr -dr com.apple.quarantine /Applications/AudioIQ.app
+
+BEDIENUNG
+• Ein kleiner runder Punkt schwebt über allen Fenstern.
+  – Klicken: Auswahlfenster öffnet sich.
+  – Ziehen: Punkt verschieben.
+  – Rechtsklick: Schnellmenü.
+• Im Auswahlfenster ein Ausgabe- bzw. Eingabegerät anklicken.
+  Klick auf den Punkt oben links (oder Esc) klappt das Fenster wieder zu.
+  Die Kopfzeile ziehen verschiebt das Fenster.
+• Zusätzlich gibt es ein Lautsprecher-Symbol in der Menüleiste mit denselben
+  Geräten sowie: Punkt ein-/ausblenden, Beim Anmelden starten,
+  Punkt-Position zurücksetzen und Beenden.
+• Positionen werden gespeichert und beim nächsten Start wiederhergestellt.
+
+Voraussetzung: macOS 13 (Ventura) oder neuer, Apple Silicon oder Intel.
