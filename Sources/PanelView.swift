@@ -70,6 +70,7 @@ struct PanelView: View {
     @ObservedObject var model: AudioModel
     @ObservedObject var hover: HoverModel
     @ObservedObject var settings: PanelSettings
+    @ObservedObject var loginItem: LoginItem
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -107,6 +108,23 @@ struct PanelView: View {
             }
             .padding(.horizontal, Layout.padding + 2)
             .help("Transparenz des Fensters")
+
+            // Autostart-Schalter
+            HStack(spacing: 6) {
+                Image(systemName: "power")
+                    .font(.system(size: 11))
+                    .foregroundColor(.secondary)
+                Text(loginItem.needsApproval ? "Autostart (in Einstellungen erlauben)" : "Beim Anmelden starten")
+                    .font(.system(size: 12))
+                Spacer()
+                Toggle("", isOn: Binding(get: { loginItem.enabled }, set: { loginItem.set($0) }))
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+                    .labelsHidden()
+            }
+            .padding(.horizontal, Layout.padding + 2)
+            .padding(.top, 6)
+            .help("AudioIQ automatisch starten, wenn du dich anmeldest")
         }
         .padding(.bottom, 8)
         .frame(width: Layout.panelWidth, alignment: .leading)

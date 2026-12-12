@@ -29,7 +29,8 @@ BEDIENUNG
 • Im Auswahlfenster ein Ausgabe- bzw. Eingabegerät anklicken.
   Klick auf den Punkt oben links (oder Esc) klappt das Fenster wieder zu.
   Die Kopfzeile ziehen verschiebt das Fenster. Ganz unten regelt ein
-  Schieber die Transparenz des Fensters.
+  Schieber die Transparenz des Fensters, darunter schaltet ein Schalter
+  „Beim Anmelden starten“ den Autostart ein oder aus.
 • Zusätzlich gibt es ein Lautsprecher-Symbol in der Menüleiste mit denselben
   Geräten sowie: Punkt ein-/ausblenden, Beim Anmelden starten,
   Punkt-Position zurücksetzen und Beenden.

@@ -4,6 +4,7 @@ import ServiceManagement
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let model = AudioModel()
+    private let loginItem = LoginItem()
     private var dotWindow: DotWindow!
     private var panelWindow: PanelWindow!
     private var statusItem: NSStatusItem!
@@ -40,7 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         dotWindow.contextMenu = { [weak self] in self?.buildMenu() ?? NSMenu() }
 
-        panelWindow = PanelWindow(model: model)
+        panelWindow = PanelWindow(model: model, loginItem: loginItem)
         panelWindow.onCollapse = { [weak self] in self?.setOpen(false) }
         panelWindow.onMoved = { [weak self] in
             guard let self else { return }
@@ -93,6 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         if isOpen {
+            loginItem.refresh() // könnte in den Systemeinstellungen geändert worden sein
             panelWindow.fitToContent()
             panelWindow.setFrameOrigin(panelOrigin(for: panelWindow.frame.size))
             panelWindow.orderFrontRegardless()
@@ -174,7 +176,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let login = NSMenuItem(title: "Beim Anmelden starten", action: #selector(toggleLogin), keyEquivalent: "")
         login.target = self
-        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        loginItem.refresh()
+        login.state = loginItem.enabled ? .on : .off
         menu.addItem(login)
 
         let reset = NSMenuItem(title: "Punkt-Position zurücksetzen", action: #selector(resetPosition), keyEquivalent: "")
@@ -225,19 +228,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func toggleLogin() {
-        do {
-            if SMAppService.mainApp.status == .enabled {
-                try SMAppService.mainApp.unregister()
-            } else {
-                try SMAppService.mainApp.register()
-            }
-        } catch {
-            let alert = NSAlert()
-            alert.messageText = "Autostart konnte nicht geändert werden"
-            alert.informativeText = "Lege AudioIQ in den Ordner „Programme“ und versuche es erneut.\n\n\(error.localizedDescription)"
-            NSApp.activate(ignoringOtherApps: true)
-            alert.runModal()
-        }
+        loginItem.toggle()
     }
 
     @objc private func showAbout() {

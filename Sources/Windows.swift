@@ -79,9 +79,9 @@ final class PanelWindow: FloatingPanel {
     var onMoved: (() -> Void)?
     private let host: NSView
 
-    init(model: AudioModel) {
+    init(model: AudioModel, loginItem: LoginItem) {
         let settings = PanelSettings()
-        let hosting = FirstMouseHostingView(rootView: PanelView(model: model, hover: HoverModel(), settings: settings))
+        let hosting = FirstMouseHostingView(rootView: PanelView(model: model, hover: HoverModel(), settings: settings, loginItem: loginItem))
         host = hosting
         let size = hosting.fittingSize
         super.init(size: size)
