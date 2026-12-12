@@ -5,7 +5,8 @@ Kleine macOS-App, um Audio-Ausgabe und -Eingabe blitzschnell zu wechseln.
 - Ein 40 px großer runder Punkt schwebt über allen Fenstern (alle Spaces, auch über Vollbild-Apps).
   Klicken öffnet das kompakte Auswahlfenster, Ziehen verschiebt den Punkt, Rechtsklick zeigt ein Schnellmenü.
 - Im Auswahlfenster Ausgabe- und Eingabegerät per Klick wählen. Klick auf den Punkt in der Kopfzeile oder Esc klappt zu,
-  Ziehen an der Kopfzeile verschiebt das Fenster (der Punkt wandert mit).
+  Ziehen an der Kopfzeile verschiebt das Fenster (der Punkt wandert mit). Ganz unten regelt ein Schieber
+  die Transparenz des Fensters (wird gespeichert).
 - Zusätzlich ein Symbol in der Menüleiste: Geräte, Punkt ein-/ausblenden, Beim Anmelden starten,
   Position zurücksetzen, Beenden.
 - Positionen werden gespeichert. Liegt eine gespeicherte Position nicht mehr auf einem Bildschirm

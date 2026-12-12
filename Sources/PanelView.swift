@@ -52,9 +52,24 @@ final class HoverModel: ObservableObject {
     @Published var key: String?
 }
 
+/// Deckkraft des Auswahlfensters (gespeichert in den Einstellungen).
+final class PanelSettings: ObservableObject {
+    static let minOpacity = 0.25
+    @Published var opacity: Double {
+        didSet { UserDefaults.standard.set(opacity, forKey: "panelOpacity"); onChange?(opacity) }
+    }
+    var onChange: ((Double) -> Void)?
+
+    init() {
+        let saved = UserDefaults.standard.object(forKey: "panelOpacity") as? Double ?? 1
+        opacity = min(1, max(Self.minOpacity, saved))
+    }
+}
+
 struct PanelView: View {
     @ObservedObject var model: AudioModel
     @ObservedObject var hover: HoverModel
+    @ObservedObject var settings: PanelSettings
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -75,6 +90,23 @@ struct PanelView: View {
 
             DeviceSection(title: "Eingabe", symbol: "mic", devices: model.inputs,
                           current: model.currentInput, hover: hover) { model.select($0, scope: .input) }
+
+            Divider().padding(.horizontal, Layout.padding).padding(.vertical, 6)
+
+            // Transparenz-Schieber
+            HStack(spacing: 6) {
+                Image(systemName: "circle.lefthalf.filled")
+                    .font(.system(size: 11))
+                    .foregroundColor(.secondary)
+                Slider(value: $settings.opacity, in: PanelSettings.minOpacity...1)
+                    .controlSize(.small)
+                Text("\(Int((settings.opacity * 100).rounded())) %")
+                    .font(.system(size: 10).monospacedDigit())
+                    .foregroundColor(.secondary)
+                    .frame(width: 34, alignment: .trailing)
+            }
+            .padding(.horizontal, Layout.padding + 2)
+            .help("Transparenz des Fensters")
         }
         .padding(.bottom, 8)
         .frame(width: Layout.panelWidth, alignment: .leading)

@@ -80,7 +80,8 @@ final class PanelWindow: FloatingPanel {
     private let host: NSView
 
     init(model: AudioModel) {
-        let hosting = FirstMouseHostingView(rootView: PanelView(model: model, hover: HoverModel()))
+        let settings = PanelSettings()
+        let hosting = FirstMouseHostingView(rootView: PanelView(model: model, hover: HoverModel(), settings: settings))
         host = hosting
         let size = hosting.fittingSize
         super.init(size: size)
@@ -97,6 +98,8 @@ final class PanelWindow: FloatingPanel {
         hosting.autoresizingMask = [.width, .height]
         effect.addSubview(hosting)
         contentView = effect
+        alphaValue = settings.opacity
+        settings.onChange = { [weak self] value in self?.alphaValue = value }
     }
 
     override var canBecomeKey: Bool { true }
