@@ -31,6 +31,9 @@ BEDIENUNG
   Die Kopfzeile ziehen verschiebt das Fenster. Ganz unten regelt ein
   Schieber die Transparenz des Fensters, darunter schaltet ein Schalter
   „Beim Anmelden starten“ den Autostart ein oder aus.
+• „Save“ merkt sich das aktuelle Ausgabe- und Eingabegerät. Werden diese
+  Geräte später wieder verbunden (Einstecken, Neustart), stellt AudioIQ sie
+  automatisch ein. „Reset“ vergisst die gemerkten Geräte.
 • Zusätzlich gibt es ein Lautsprecher-Symbol in der Menüleiste mit denselben
   Geräten sowie: Punkt ein-/ausblenden, Beim Anmelden starten,
   Punkt-Position zurücksetzen und Beenden.

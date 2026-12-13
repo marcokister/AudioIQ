@@ -7,6 +7,8 @@ Kleine macOS-App, um Audio-Ausgabe und -Eingabe blitzschnell zu wechseln.
 - Im Auswahlfenster Ausgabe- und Eingabegerät per Klick wählen. Klick auf den Punkt in der Kopfzeile oder Esc klappt zu,
   Ziehen an der Kopfzeile verschiebt das Fenster (der Punkt wandert mit). Ganz unten regelt ein Schieber
   die Transparenz des Fensters (wird gespeichert), darunter schaltet ein Schalter den Autostart ein/aus.
+- **Save** merkt sich Ausgabe- und Eingabegerät; tauchen sie wieder auf (Einstecken, Start), setzt AudioIQ sie
+  automatisch (ereignisgesteuert über CoreAudio-Listener, kein Polling). **Reset** vergisst sie.
 - Zusätzlich ein Symbol in der Menüleiste: Geräte, Punkt ein-/ausblenden, Beim Anmelden starten,
   Position zurücksetzen, Beenden.
 - Positionen werden gespeichert. Liegt eine gespeicherte Position nicht mehr auf einem Bildschirm
