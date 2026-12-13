@@ -76,7 +76,12 @@ final class TestDriver {
         case "snapshot" where cmd.count == 2:
             // Rendert alle sichtbaren eigenen Fenster in PNG-Dateien (<pfad>-<n>.png).
             for (i, w) in NSApp.windows.filter({ $0.isVisible }).enumerated() {
-                guard let view = w.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { continue }
+                guard let view = w.contentView,
+                      let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width * 2),
+                                                 pixelsHigh: Int(view.bounds.height * 2), bitsPerSample: 8, samplesPerPixel: 4,
+                                                 hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                                 bytesPerRow: 0, bitsPerPixel: 0) else { continue }
+                rep.size = view.bounds.size // 2x (Retina)
                 view.cacheDisplay(in: view.bounds, to: rep)
                 try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(cmd[1])-\(i).png"))
             }

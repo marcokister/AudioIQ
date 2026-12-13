@@ -20,23 +20,39 @@ final class AudioModel: ObservableObject {
     var onChange: (() -> Void)?
 
     init() {
-        savedOutput = Self.loadSaved(defaults, "Output")
-        savedInput = Self.loadSaved(defaults, "Input")
+        if !Self.demo {
+            savedOutput = Self.loadSaved(defaults, "Output")
+            savedInput = Self.loadSaved(defaults, "Input")
+        }
         refresh()
-        restoreSaved(onlyNew: nil) // beim Start: gemerkte Geräte setzen, falls vorhanden
+        if !Self.demo { restoreSaved(onlyNew: nil) } // beim Start: gemerkte Geräte setzen, falls vorhanden
         // Ereignisgesteuert (CoreAudio meldet Änderungen), kein Polling.
-        CoreAudioHelper.observeChanges { [weak self] in self?.refresh() }
+        if !Self.demo { CoreAudioHelper.observeChanges { [weak self] in self?.refresh() } }
     }
 
+    /// Demo-Modus für Screenshots (AUDIOIQ_DEMO=1): feste Beispielgeräte, ändert nichts am System.
+    static let demo = ProcessInfo.processInfo.environment["AUDIOIQ_DEMO"] != nil
+    private static let demoDevices: [AudioDevice] = [
+        AudioDevice(id: 1, uid: "d1", name: "MacBook Pro-Lautsprecher", hasInput: false, hasOutput: true),
+        AudioDevice(id: 2, uid: "d2", name: "AirPods Pro", hasInput: true, hasOutput: true),
+        AudioDevice(id: 3, uid: "d3", name: "Studio Display", hasInput: false, hasOutput: true),
+        AudioDevice(id: 4, uid: "d4", name: "USB Audio Interface", hasInput: true, hasOutput: true),
+        AudioDevice(id: 5, uid: "d5", name: "MacBook Pro-Mikrofon", hasInput: true, hasOutput: false),
+        AudioDevice(id: 6, uid: "d6", name: "USB Podcast-Mikrofon", hasInput: true, hasOutput: false),
+    ]
+    private var demoOutput: AudioDeviceID = 4
+    private var demoInput: AudioDeviceID = 6
+
     func refresh() {
-        let all = CoreAudioHelper.allDevices()
+        let all = Self.demo ? Self.demoDevices : CoreAudioHelper.allDevices()
         let sort: (AudioDevice, AudioDevice) -> Bool = {
             $0.name.localizedStandardCompare($1.name) == .orderedAscending
         }
         outputs = all.filter(\.hasOutput).sorted(by: sort)
         inputs = all.filter(\.hasInput).sorted(by: sort)
-        currentOutput = CoreAudioHelper.defaultDevice(.output)
-        currentInput = CoreAudioHelper.defaultDevice(.input)
+        currentOutput = Self.demo ? demoOutput : CoreAudioHelper.defaultDevice(.output)
+        currentInput = Self.demo ? demoInput : CoreAudioHelper.defaultDevice(.input)
+        if Self.demo { onChange?(); return }
 
         // Erst als "bekannt" zählen, wenn das Gerät in der jeweiligen Richtung nutzbar ist
         // (manche Geräte melden ihre Kanäle erst kurz nach dem Anstecken).
@@ -55,10 +71,17 @@ final class AudioModel: ObservableObject {
 
     /// Merkt sich das aktuelle Ausgabe- und Eingabegerät.
     func saveCurrent() {
+        if Self.demo {
+            savedOutput = outputs.first { $0.id == currentOutput }.map { ($0.uid, $0.name) }
+            savedInput = inputs.first { $0.id == currentInput }.map { ($0.uid, $0.name) }
+            onChange?()
+            return
+        }
         if let out = outputs.first(where: { $0.id == currentOutput }) { savedOutput = (out.uid, out.name) }
         if let inp = inputs.first(where: { $0.id == currentInput }) { savedInput = (inp.uid, inp.name) }
         Self.store(defaults, "Output", savedOutput)
         Self.store(defaults, "Input", savedInput)
+        onChange?() // Fensterhöhe an die Anzeige der gespeicherten Geräte anpassen
     }
 
     func resetSaved() {
@@ -66,6 +89,7 @@ final class AudioModel: ObservableObject {
         savedInput = nil
         Self.store(defaults, "Output", nil)
         Self.store(defaults, "Input", nil)
+        onChange?()
     }
 
     /// Setzt gemerkte Geräte, wenn sie vorhanden sind. Mit `onlyNew` nur für Geräte, die gerade
@@ -102,6 +126,10 @@ final class AudioModel: ObservableObject {
     }
 
     func select(_ device: AudioDevice, scope: AudioScope) {
+        if Self.demo {
+            if scope == .output { demoOutput = device.id } else { demoInput = device.id }
+            return refresh()
+        }
         CoreAudioHelper.setDefaultDevice(device.id, scope: scope)
         refresh()
     }
