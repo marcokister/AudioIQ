@@ -121,13 +121,23 @@ struct PanelView: View {
             .controlSize(.small)
             .padding(.horizontal, Layout.padding + 2)
             .padding(.top, 6)
-            Text(savedSummary)
-                .font(.system(size: 10))
-                .foregroundColor(.secondary)
-                .lineLimit(2)
-                .truncationMode(.middle)
-                .padding(.horizontal, Layout.padding + 2)
-                .padding(.top, 2)
+            Group {
+                if model.savedOutput == nil && model.savedInput == nil {
+                    Text("Nichts gespeichert")
+                } else {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Label(model.savedOutput?.name ?? "–", systemImage: "speaker.wave.2")
+                        Label(model.savedInput?.name ?? "–", systemImage: "mic")
+                    }
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                }
+            }
+            .font(.system(size: 10))
+            .foregroundColor(.secondary)
+            .padding(.horizontal, Layout.padding + 2)
+            .padding(.top, 3)
+            .help("Diese Geräte setzt AudioIQ automatisch wieder, sobald sie verbunden werden")
 
             // Autostart-Schalter
             HStack(spacing: 6) {
@@ -148,13 +158,6 @@ struct PanelView: View {
         }
         .padding(.bottom, 8)
         .frame(width: Layout.panelWidth, alignment: .leading)
-    }
-}
-
-extension PanelView {
-    var savedSummary: String {
-        guard model.savedOutput != nil || model.savedInput != nil else { return "Nichts gespeichert" }
-        return "Gespeichert: \(model.savedOutput?.name ?? "–") · \(model.savedInput?.name ?? "–")"
     }
 }
 
