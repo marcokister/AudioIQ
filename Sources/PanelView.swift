@@ -109,6 +109,26 @@ struct PanelView: View {
             .padding(.horizontal, Layout.padding + 2)
             .help("Transparenz des Fensters")
 
+            // Save / Reset der Audiogeräte
+            HStack(spacing: 6) {
+                Button("Save") { model.saveCurrent() }
+                    .help("Aktuelles Ausgabe- und Eingabegerät merken und künftig automatisch wieder setzen")
+                Button("Reset") { model.resetSaved() }
+                    .disabled(model.savedOutput == nil && model.savedInput == nil)
+                    .help("Gemerkte Geräte vergessen")
+                Spacer()
+            }
+            .controlSize(.small)
+            .padding(.horizontal, Layout.padding + 2)
+            .padding(.top, 6)
+            Text(savedSummary)
+                .font(.system(size: 10))
+                .foregroundColor(.secondary)
+                .lineLimit(2)
+                .truncationMode(.middle)
+                .padding(.horizontal, Layout.padding + 2)
+                .padding(.top, 2)
+
             // Autostart-Schalter
             HStack(spacing: 6) {
                 Image(systemName: "power")
@@ -128,6 +148,13 @@ struct PanelView: View {
         }
         .padding(.bottom, 8)
         .frame(width: Layout.panelWidth, alignment: .leading)
+    }
+}
+
+extension PanelView {
+    var savedSummary: String {
+        guard model.savedOutput != nil || model.savedInput != nil else { return "Nichts gespeichert" }
+        return "Gespeichert: \(model.savedOutput?.name ?? "–") · \(model.savedInput?.name ?? "–")"
     }
 }
 
