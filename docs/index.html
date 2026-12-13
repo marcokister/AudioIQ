@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AudioIQ – Audio-Geräte am Mac mit einem Klick wechseln</title>
+<meta name="description" content="AudioIQ: kostenloser schwebender Audio-Umschalter für macOS. Ausgabe- und Eingabegerät mit einem Klick wählen.">
+<link rel="icon" href="images/icon.png">
+<style>
+  :root { --bg1:#0d1229; --bg2:#2e1760; --text:#eef1ff; --muted:#aab0d0; --cyan:#33d9ff; --violet:#9e52ff; --pink:#ff5ab3; --card:rgba(255,255,255,.06); --line:rgba(255,255,255,.12); }
+  * { box-sizing:border-box; }
+  body { margin:0; font:17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; color:var(--text);
+         background:linear-gradient(150deg,var(--bg1) 0%,#161a3c 45%,var(--bg2) 100%) fixed; }
+  a { color:var(--cyan); }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 24px; }
+  header { padding:64px 0 24px; text-align:center; }
+  header img.icon { width:112px; height:112px; filter:drop-shadow(0 12px 30px rgba(51,217,255,.35)); }
+  h1 { font-size:56px; margin:12px 0 4px; letter-spacing:-.02em; }
+  .tag { font-size:22px; color:var(--muted); margin:0 0 28px; }
+  .btn { display:inline-block; padding:14px 28px; border-radius:14px; font-weight:600; font-size:18px; text-decoration:none; color:#fff;
+         background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink)); box-shadow:0 10px 30px rgba(158,82,255,.4); }
+  .btn:hover { filter:brightness(1.08); }
+  .sub { font-size:14px; color:var(--muted); margin-top:12px; }
+  .hero { margin:40px auto 8px; display:block; width:100%; border-radius:20px; box-shadow:0 30px 80px rgba(0,0,0,.5); }
+  h2 { font-size:30px; margin:64px 0 20px; text-align:center; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 22px; }
+  .card h3 { margin:0 0 6px; font-size:18px; }
+  .card p { margin:0; color:var(--muted); font-size:15px; }
+  .split { display:grid; grid-template-columns:1fr 300px; gap:32px; align-items:center; }
+  .split img { width:100%; max-width:300px; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.45); justify-self:center; }
+  ol { padding-left:22px; } ol li { margin:6px 0; }
+  code { background:rgba(255,255,255,.1); padding:2px 6px; border-radius:6px; font-size:14px; }
+  pre { background:rgba(0,0,0,.35); border:1px solid var(--line); padding:12px 16px; border-radius:10px; overflow-x:auto; }
+  .note { border-left:3px solid var(--violet); padding:4px 0 4px 14px; color:var(--muted); }
+  footer { margin:80px 0 40px; text-align:center; color:var(--muted); font-size:14px; }
+  @media (max-width:720px) { h1 { font-size:42px; } .split { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="icon" src="images/icon.png" alt="AudioIQ-Symbol">
+    <h1>AudioIQ</h1>
+    <p class="tag">Audio-Ausgabe und -Eingabe am Mac mit einem Klick wechseln.</p>
+    <a class="btn" href="https://github.com/marcokister/AudioIQ/releases/latest/download/AudioIQ.dmg">⬇︎ Kostenlos herunterladen</a>
+    <div class="sub">macOS 13 oder neuer · Apple Silicon &amp; Intel · <a href="https://github.com/marcokister/AudioIQ/releases">alle Versionen</a> · <a href="https://github.com/marcokister/AudioIQ">Quellcode</a></div>
+    <img class="hero" src="images/hero.png" alt="Schwebender AudioIQ-Punkt und aufgeklapptes Auswahlfenster">
+  </header>
+
+  <h2>Was AudioIQ kann</h2>
+  <div class="grid">
+    <div class="card"><h3>Schwebender Punkt</h3><p>Ein kleiner runder Punkt über allen Fenstern, auch über Vollbild-Apps. Klicken öffnet die Auswahl, Ziehen verschiebt ihn.</p></div>
+    <div class="card"><h3>Ein Klick, Gerät gewählt</h3><p>Ausgabe und Eingabe in einem kompakten Fenster. Zuklappen per Klick auf den Punkt oder mit Esc.</p></div>
+    <div class="card"><h3>Save &amp; Reset</h3><p>Lieblingsgeräte speichern. Werden sie wieder angesteckt, stellt AudioIQ sie automatisch ein.</p></div>
+    <div class="card"><h3>Merkt sich die Position</h3><p>Pro Bildschirm. Auch wenn der externe Monitor aus- und wieder eingeschaltet wird.</p></div>
+    <div class="card"><h3>Transparenz &amp; Autostart</h3><p>Fenster durchsichtig regeln und AudioIQ beim Anmelden automatisch starten lassen.</p></div>
+    <div class="card"><h3>Keine spürbare Last</h3><p>Im Leerlauf 0 % CPU und rund 24 MB Speicher. AudioIQ reagiert nur, wenn macOS ein Gerät meldet.</p></div>
+  </div>
+
+  <h2>Installation</h2>
+  <div class="split">
+    <div>
+      <ol>
+        <li><a href="https://github.com/marcokister/AudioIQ/releases/latest/download/AudioIQ.dmg">AudioIQ.dmg herunterladen</a> und öffnen.</li>
+        <li><b>AudioIQ</b> in den Ordner <b>Programme</b> ziehen und starten.</li>
+      </ol>
+      <h3>Beim ersten Start (einmalig)</h3>
+      <p class="note">AudioIQ ist kostenlos und nicht bei Apple registriert. macOS meldet deshalb beim ersten Start „Apple konnte nicht überprüfen …“.</p>
+      <ol>
+        <li>Die Meldung mit <b>Fertig</b> schließen.</li>
+        <li><b>Systemeinstellungen › Datenschutz &amp; Sicherheit</b> öffnen und nach unten zu <b>Sicherheit</b> scrollen.</li>
+        <li>Bei „AudioIQ wurde blockiert …“ auf <b>Dennoch öffnen</b> klicken und bestätigen.</li>
+      </ol>
+      <p>Seit macOS 15 funktioniert „Rechtsklick › Öffnen“ dafür nicht mehr. Alternativ im Terminal:</p>
+      <pre><code>xattr -dr com.apple.quarantine /Applications/AudioIQ.app</code></pre>
+    </div>
+    <img src="images/panel.png" alt="Auswahlfenster von AudioIQ">
+  </div>
+
+  <footer>
+    AudioIQ ist Open Source (<a href="https://github.com/marcokister/AudioIQ/blob/main/LICENSE">MIT-Lizenz</a>) · © 2026 Marco Kister ·
+    <a href="https://github.com/marcokister/AudioIQ">GitHub</a>
+  </footer>
+</div>
+</body>
+</html>
