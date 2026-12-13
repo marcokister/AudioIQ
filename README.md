@@ -7,7 +7,7 @@ Ein kleiner schwebender Punkt auf dem Schreibtisch, ein Klick, Gerät gewählt.<
 
 <p align="center">
   <a href="https://github.com/marcokister/AudioIQ/releases/latest/download/AudioIQ.dmg"><b>⬇︎ AudioIQ herunterladen (DMG)</b></a> ·
-  <a href="https://marcokister.github.io/AudioIQ/">Webseite</a> ·
+  <a href="https://www.marcokister.de/AudioIQ/">Webseite</a> ·
   <a href="https://github.com/marcokister/AudioIQ/releases">Alle Versionen</a>
 </p>
 
