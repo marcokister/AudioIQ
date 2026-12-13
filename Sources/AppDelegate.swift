@@ -19,17 +19,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var isOpen = false
     private var floatingVisible = true
     private var testDriver: TestDriver?
+    private lazy var placements = PlacementStore(defaults: defaults, size: Layout.dotSize)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         defaults.register(defaults: [Key.floatingVisible: true, Key.isOpen: false])
         floatingVisible = defaults.bool(forKey: Key.floatingVisible)
         isOpen = defaults.bool(forKey: Key.isOpen)
-        if defaults.object(forKey: Key.anchorX) != nil {
-            anchor = NSPoint(x: defaults.double(forKey: Key.anchorX), y: defaults.double(forKey: Key.anchorY))
-        } else {
-            anchor = defaultAnchor()
+        if placements.isEmpty, defaults.object(forKey: Key.anchorX) != nil {
+            // Ältere Version: absolute Position übernehmen und als Bildschirm-Position merken.
+            let old = validated(NSPoint(x: defaults.double(forKey: Key.anchorX), y: defaults.double(forKey: Key.anchorY)))
+            placements.remember(old)
         }
-        anchor = validated(anchor)
+        anchor = placements.resolve() ?? defaultAnchor()
 
         dotWindow = DotWindow()
         dotWindow.onClick = { [weak self] in self?.setOpen(true) }
@@ -37,6 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let self else { return }
             self.anchor = self.validated(self.dotWindow.frame.origin)
             self.dotWindow.setFrameOrigin(self.anchor)
+            self.placements.remember(self.anchor)
             self.save()
         }
         dotWindow.contextMenu = { [weak self] in self?.buildMenu() ?? NSMenu() }
@@ -47,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let self else { return }
             // Wer das Fenster verschiebt, nimmt den Punkt mit.
             self.anchor = self.panelWindow.headerDotOrigin
+            self.placements.remember(self.anchor)
             self.save()
         }
 
@@ -63,9 +66,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
                                                object: nil, queue: .main) { [weak self] _ in
-            guard let self else { return }
-            self.anchor = self.validated(self.anchor)
-            self.updateWindows()
+            // Bildschirm an/aus/umgesteckt: Position neu aus der gemerkten Platzierung berechnen.
+            // macOS meldet Änderungen oft in mehreren Schritten, daher kurz danach noch einmal.
+            self?.applyScreenChange()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { self?.applyScreenChange() }
         }
 
         updateWindows()
@@ -80,6 +84,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     // MARK: - Fenster
+
+    private func applyScreenChange() {
+        guard !NSScreen.screens.isEmpty else { return } // z. B. Deckel zu und Monitor aus
+        anchor = placements.resolve() ?? validated(anchor)
+        updateWindows()
+    }
 
     private func setOpen(_ open: Bool) {
         isOpen = open
@@ -113,26 +123,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         var frame = NSRect(x: anchor.x - Layout.padding,
                            y: anchor.y + Layout.dotSize + Layout.padding - size.height,
                            width: size.width, height: size.height)
-        let visible = screen(containing: anchor).visibleFrame
+        guard let visible = screen(containing: anchor)?.visibleFrame else { return frame.origin }
         frame.origin.x = min(max(frame.minX, visible.minX), visible.maxX - frame.width)
         frame.origin.y = min(max(frame.minY, visible.minY), visible.maxY - frame.height)
         return frame.origin
     }
 
-    private func screen(containing point: NSPoint) -> NSScreen {
+    private func screen(containing point: NSPoint) -> NSScreen? {
         let rect = NSRect(origin: point, size: NSSize(width: Layout.dotSize, height: Layout.dotSize))
-        return NSScreen.screens.first { $0.frame.intersects(rect) } ?? NSScreen.main ?? NSScreen.screens[0]
+        return PlacementStore.screen(for: rect) ?? NSScreen.main ?? NSScreen.screens.first
     }
 
     private func defaultAnchor() -> NSPoint {
-        let visible = (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
+        guard let screen = NSScreen.main ?? NSScreen.screens.first else { return NSPoint(x: 100, y: 100) }
+        let visible = screen.visibleFrame
         return NSPoint(x: visible.maxX - 60, y: visible.maxY - 60)
     }
 
     /// Hält den Punkt sichtbar, z. B. wenn ein externer Monitor abgesteckt wurde.
     private func validated(_ point: NSPoint) -> NSPoint {
         let rect = NSRect(origin: point, size: NSSize(width: Layout.dotSize, height: Layout.dotSize))
-        guard let screen = NSScreen.screens.first(where: { $0.frame.intersects(rect) }) else { return defaultAnchor() }
+        guard let screen = PlacementStore.screen(for: rect) else { return defaultAnchor() }
         let v = screen.visibleFrame
         return NSPoint(x: min(max(point.x, v.minX), v.maxX - Layout.dotSize),
                        y: min(max(point.y, v.minY), v.maxY - Layout.dotSize))
@@ -221,7 +232,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func resetPosition() {
+        placements.reset()
         anchor = defaultAnchor()
+        placements.remember(anchor)
         floatingVisible = true
         save()
         updateWindows()
