@@ -35,6 +35,8 @@ class AudioModel:
         self.saved_output = None if DEMO else self._load("Output")  # {"uid":…, "name":…}
         self.saved_input = None if DEMO else self._load("Input")
         self._known = None
+        # Der Nutzer hat über AudioIQ ein anderes Gerät gewählt, als mit Save gemerkt ist.
+        self._deviated = False
         self._listeners = []
         self._demo_out, self._demo_in = "d4", "d6"
         self._watcher = None
@@ -78,7 +80,32 @@ class AudioModel:
                 self._demo_in = device.uid
         else:
             audio.set_default(device.uid, is_output)
+        self._deviated = self.has_saved
         self.refresh()
+
+    @property
+    def differs_from_saved(self):
+        return bool((self.saved_output and self.saved_output["uid"] != self.current_output)
+                    or (self.saved_input and self.saved_input["uid"] != self.current_input))
+
+    @property
+    def needs_set(self):
+        """Der "Set"-Button erscheint, wenn der Nutzer über AudioIQ vom gemerkten Profil abgewichen ist."""
+        return self._deviated and self.differs_from_saved
+
+    def apply_saved(self):
+        """Versucht, die mit Save gemerkten Geräte wieder einzustellen ("Set")."""
+        if DEMO:
+            if self.saved_output:
+                self._demo_out = self.saved_output["uid"]
+            if self.saved_input:
+                self._demo_in = self.saved_input["uid"]
+        else:
+            self._restore(only_new=None)
+        self.refresh()
+        # Fehlt ein gemerktes Gerät gerade, bleibt der Button sichtbar.
+        self._deviated = self.differs_from_saved
+        self._notify()
 
     # Save / Reset
 
@@ -92,6 +119,7 @@ class AudioModel:
         if not DEMO:
             self._settings.set("savedOutput", self.saved_output)
             self._settings.set("savedInput", self.saved_input)
+        self._deviated = False
         self._notify()
 
     def reset_saved(self):
@@ -99,6 +127,7 @@ class AudioModel:
         if not DEMO:
             self._settings.set("savedOutput", None)
             self._settings.set("savedInput", None)
+        self._deviated = False
         self._notify()
 
     @property

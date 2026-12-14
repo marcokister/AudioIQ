@@ -246,7 +246,11 @@ class PanelWindow(FloatingWindow):
         self.reset = Gtk.Button(label="Reset")
         self.reset.set_tooltip_text("Gemerkte Geräte vergessen")
         self.reset.connect("clicked", lambda *_: model.reset_saved())
-        for b in (save, self.reset):
+        self.set_button = Gtk.Button(label="Set")
+        self.set_button.set_tooltip_text("Gemerkte Geräte wieder einstellen")
+        self.set_button.connect("clicked", lambda *_: model.apply_saved())
+        self.set_button.set_no_show_all(True)
+        for b in (save, self.reset, self.set_button):
             b.get_style_context().add_class("aiq-button")
             b.set_can_focus(False)
             row.pack_start(b, False, False, 0)
@@ -367,6 +371,7 @@ class PanelWindow(FloatingWindow):
             self.saved_box.pack_start(lab, False, False, 0)
         self.saved_box.show_all()
         self.reset.set_sensitive(m.has_saved)
+        self.set_button.set_visible(m.needs_set)
         self.refresh_autostart()
 
     def refresh_autostart(self):
@@ -616,6 +621,11 @@ class AudioIQ(Gtk.Application):
         menu.append(Gtk.SeparatorMenuItem())
         self._add_section(menu, "Eingabe", m.inputs, m.current_input, False)
         menu.append(Gtk.SeparatorMenuItem())
+        if m.needs_set:
+            item = Gtk.MenuItem(label="Gemerkte Geräte setzen (Set)")
+            item.connect("activate", lambda *_: GLib.idle_add(self._apply_saved))
+            menu.append(item)
+            menu.append(Gtk.SeparatorMenuItem())
 
         def check(label, active, handler):
             item = Gtk.CheckMenuItem(label=label)
@@ -647,6 +657,10 @@ class AudioIQ(Gtk.Application):
             item.set_active(d.uid == current)
             item.connect("activate", lambda _i, dev=d: GLib.idle_add(self._select, dev, is_output))
             menu.append(item)
+
+    def _apply_saved(self):
+        self.model.apply_saved()
+        return False
 
     def _select(self, device, is_output):
         self.model.select(device, is_output)

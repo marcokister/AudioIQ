@@ -104,5 +104,74 @@ class PlacementTests(unittest.TestCase):
         self.assertIsNone(PlacementStore(self.settings, 40).resolve([LAPTOP]))
 
 
+class SetButtonTests(unittest.TestCase):
+    """Set erscheint, wenn der Nutzer über AudioIQ vom gemerkten Profil abweicht."""
+
+    def setUp(self):
+        from unittest import mock
+        from audioiq import model as model_mod
+        self.tmp = tempfile.TemporaryDirectory()
+        self.state = {"out": "speakers", "in": "mic"}
+        outs = [audio.Device("speakers", "Lautsprecher"), audio.Device("hdmi", "HDMI")]
+        ins = [audio.Device("mic", "Mikrofon"), audio.Device("usb", "USB-Mikrofon")]
+
+        def set_default(uid, is_output):
+            self.state["out" if is_output else "in"] = uid
+            return True
+
+        self.patches = [
+            mock.patch.object(model_mod.audio, "outputs", lambda: outs),
+            mock.patch.object(model_mod.audio, "inputs", lambda: ins),
+            mock.patch.object(model_mod.audio, "defaults", lambda: (self.state["out"], self.state["in"])),
+            mock.patch.object(model_mod.audio, "set_default", set_default),
+            mock.patch.object(model_mod.audio, "Watcher", lambda cb: None),
+        ]
+        for p in self.patches:
+            p.start()
+        self.model = model_mod.AudioModel(Settings(os.path.join(self.tmp.name, "s.json")))
+        self.outs, self.ins = outs, ins
+
+    def tearDown(self):
+        for p in self.patches:
+            p.stop()
+        self.tmp.cleanup()
+
+    def test_no_set_without_saved_profile(self):
+        self.model.select(self.outs[1], True)
+        self.assertFalse(self.model.needs_set)
+
+    def test_set_after_change_and_apply(self):
+        self.model.save_current()
+        self.assertFalse(self.model.needs_set)
+        self.model.select(self.outs[1], True)
+        self.model.select(self.ins[1], False)
+        self.assertTrue(self.model.needs_set)
+        self.model.apply_saved()
+        self.assertEqual((self.state["out"], self.state["in"]), ("speakers", "mic"))
+        self.assertFalse(self.model.needs_set)
+
+    def test_selecting_saved_device_again_hides_set(self):
+        self.model.save_current()
+        self.model.select(self.outs[1], True)
+        self.assertTrue(self.model.needs_set)
+        self.model.select(self.outs[0], True)
+        self.assertFalse(self.model.needs_set)
+
+    def test_save_and_reset_hide_set(self):
+        self.model.save_current()
+        self.model.select(self.outs[1], True)
+        self.model.save_current()
+        self.assertFalse(self.model.needs_set)
+        self.model.select(self.outs[0], True)
+        self.model.reset_saved()
+        self.assertFalse(self.model.needs_set)
+
+    def test_change_outside_audioiq_shows_no_set(self):
+        self.model.save_current()
+        self.state["out"] = "hdmi"  # z. B. in den Systemeinstellungen umgestellt
+        self.model.refresh()
+        self.assertFalse(self.model.needs_set)
+
+
 if __name__ == "__main__":
     unittest.main()
