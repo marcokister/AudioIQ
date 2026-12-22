@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=AudioIQ
+GenericName=Audio-Schnellauswahl
+Comment=Audio-Ausgabe und -Eingabe mit einem Klick wechseln
+Comment[en]=Switch audio output and input in one click
+Exec=audioiq
+Icon=audioiq
+Terminal=false
+Categories=AudioVideo;Audio;Utility;
+Keywords=audio;sound;output;input;speaker;microphone;headphones;bluetooth;
+StartupNotify=false

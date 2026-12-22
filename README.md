@@ -45,6 +45,10 @@ xattr -dr com.apple.quarantine /Applications/AudioIQ.app
 
 **Voraussetzungen:** macOS 13 (Ventura) oder neuer, Apple Silicon oder Intel.
 
+## Linux Mint
+
+Eine eigene Version für Linux Mint (Cinnamon, PipeWire/PulseAudio) liegt im Ordner [`linux/`](linux/), installierbar als `.deb`-Paket. Beschreibung und Installation: [linux/README.md](linux/README.md).
+
 ## Selbst bauen
 
 Es genügen die Xcode Command Line Tools, Xcode selbst ist nicht nötig.
